@@ -1,0 +1,1 @@
+# Segrego_Intellij
