@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-mist text-ink antialiased;
+  background-image:
+    radial-gradient(circle at top left, rgba(217, 236, 212, 0.9), transparent 32%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(238, 243, 239, 0.96));
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
