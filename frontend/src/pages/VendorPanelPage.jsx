@@ -6,10 +6,22 @@ export default function VendorPanelPage() {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [vendorLocation, setVendorLocation] = useState(null);
 
   const loadRequests = async () => {
     try {
-      const { data } = await client.get("/vendor/requests");
+      if (!vendorLocation) {
+        setError("Allow location access to load nearby requests.");
+        setLoading(false);
+        return;
+      }
+      const { data } = await client.get("/vendor/requests", {
+        params: {
+          latitude: vendorLocation.latitude,
+          longitude: vendorLocation.longitude,
+          radiusKm: 10
+        }
+      });
       setRequests(data);
     } catch (err) {
       setError(err.response?.data?.message || "Unable to load requests.");
@@ -19,8 +31,30 @@ export default function VendorPanelPage() {
   };
 
   useEffect(() => {
-    loadRequests();
+    if (!navigator.geolocation) {
+      setError("Geolocation is not supported by this browser.");
+      setLoading(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setVendorLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        });
+      },
+      () => {
+        setError("Unable to detect vendor location.");
+        setLoading(false);
+      }
+    );
   }, []);
+
+  useEffect(() => {
+    if (vendorLocation) {
+      loadRequests();
+    }
+  }, [vendorLocation]);
 
   const handleAction = async (path) => {
     try {

@@ -12,4 +12,6 @@ public interface PickupRequestRepository extends JpaRepository<PickupRequest, Lo
     List<PickupRequest> findByStatusOrderByCreatedAtAsc(PickupStatus status);
 
     List<PickupRequest> findByAssignedVendorOrderByCreatedAtDesc(User assignedVendor);
+
+    long countByStatus(PickupStatus status);
 }

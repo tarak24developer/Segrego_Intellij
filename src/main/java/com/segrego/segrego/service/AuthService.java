@@ -3,6 +3,7 @@ package com.segrego.segrego.service;
 import com.segrego.segrego.dto.AuthRequest;
 import com.segrego.segrego.dto.AuthResponse;
 import com.segrego.segrego.dto.RegisterRequest;
+import com.segrego.segrego.model.Role;
 import com.segrego.segrego.model.User;
 import com.segrego.segrego.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,9 @@ public class AuthService {
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail().toLowerCase())) {
             throw new IllegalArgumentException("Email is already registered");
+        }
+        if (request.getRole() != Role.HOUSEHOLD && request.getRole() != Role.VENDOR) {
+            throw new IllegalArgumentException("Registration role is not allowed");
         }
 
         User user = User.builder()

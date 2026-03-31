@@ -5,18 +5,21 @@ import AppShell from "../components/AppShell";
 export default function AdminPanelPage() {
   const [users, setUsers] = useState([]);
   const [requests, setRequests] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     const loadAdminData = async () => {
       try {
-        const [usersResponse, requestsResponse] = await Promise.all([
+        const [usersResponse, requestsResponse, analyticsResponse] = await Promise.all([
           client.get("/admin/users"),
-          client.get("/admin/requests")
+          client.get("/admin/requests"),
+          client.get("/admin/analytics")
         ]);
         setUsers(usersResponse.data);
         setRequests(requestsResponse.data);
+        setAnalytics(analyticsResponse.data);
       } catch (err) {
         setError(err.response?.data?.message || "Unable to load admin data.");
       } finally {
@@ -27,9 +30,13 @@ export default function AdminPanelPage() {
     loadAdminData();
   }, []);
 
-  const households = users.filter((user) => user.role === "HOUSEHOLD").length;
-  const vendors = users.filter((user) => user.role === "VENDOR").length;
-  const completed = requests.filter((request) => request.status === "COMPLETED").length;
+  const households = analytics
+    ? users.filter((user) => user.role === "HOUSEHOLD").length
+    : users.filter((user) => user.role === "HOUSEHOLD").length;
+  const vendors = analytics
+    ? analytics.vendorPerformance.length
+    : users.filter((user) => user.role === "VENDOR").length;
+  const completed = analytics ? analytics.completedRequests : requests.filter((request) => request.status === "COMPLETED").length;
 
   return (
     <AppShell
@@ -39,7 +46,7 @@ export default function AdminPanelPage() {
       <div className="grid gap-4 md:grid-cols-4">
         <div className="rounded-[1.75rem] bg-white p-6 shadow-panel">
           <p className="text-sm text-ink/60">Total users</p>
-          <p className="mt-3 text-3xl font-bold">{users.length}</p>
+          <p className="mt-3 text-3xl font-bold">{analytics?.totalUsers ?? users.length}</p>
         </div>
         <div className="rounded-[1.75rem] bg-white p-6 shadow-panel">
           <p className="text-sm text-ink/60">Households</p>
@@ -84,6 +91,19 @@ export default function AdminPanelPage() {
           <section className="rounded-[1.75rem] bg-white p-6 shadow-panel">
             <h2 className="text-xl font-semibold">Pickup requests</h2>
             <p className="mt-1 text-sm text-ink/60">Full request ledger across the platform.</p>
+            {analytics && (
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                <div className="rounded-2xl bg-mist p-4 text-sm text-ink/70">
+                  Pending: <span className="font-semibold text-ink">{analytics.pendingRequests}</span>
+                </div>
+                <div className="rounded-2xl bg-mist p-4 text-sm text-ink/70">
+                  Accepted: <span className="font-semibold text-ink">{analytics.acceptedRequests}</span>
+                </div>
+                <div className="rounded-2xl bg-mist p-4 text-sm text-ink/70">
+                  Completed: <span className="font-semibold text-ink">{analytics.completedRequests}</span>
+                </div>
+              </div>
+            )}
             <div className="mt-6 space-y-3">
               {requests.map((request) => (
                 <div key={request.id} className="rounded-2xl border border-ink/10 p-4">
@@ -106,6 +126,27 @@ export default function AdminPanelPage() {
             </div>
           </section>
         </div>
+      )}
+      {analytics && analytics.vendorPerformance.length > 0 && (
+        <section className="mt-8 rounded-[1.75rem] bg-white p-6 shadow-panel">
+          <h2 className="text-xl font-semibold">Vendor performance</h2>
+          <div className="mt-6 grid gap-3">
+            {analytics.vendorPerformance.map((vendor) => (
+              <div key={vendor.vendorId} className="rounded-2xl border border-ink/10 p-4">
+                <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <p className="font-semibold">{vendor.vendorName}</p>
+                    <p className="text-sm text-ink/60">{vendor.vendorEmail}</p>
+                  </div>
+                  <p className="text-sm text-ink/70">
+                    Accepted: <span className="font-semibold text-ink">{vendor.acceptedRequests}</span> | Completed:{" "}
+                    <span className="font-semibold text-ink">{vendor.completedRequests}</span>
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
     </AppShell>
   );

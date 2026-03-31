@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const roles = ["HOUSEHOLD", "VENDOR", "ADMIN"];
+const roles = ["HOUSEHOLD", "VENDOR"];
 
 export default function RegisterPage() {
   const { register } = useAuth();

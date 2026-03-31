@@ -31,6 +31,8 @@ public class PickupRequestService {
         PickupRequest pickupRequest = PickupRequest.builder()
                 .user(household)
                 .location(requestDto.getLocation())
+                .latitude(requestDto.getLatitude())
+                .longitude(requestDto.getLongitude())
                 .status(PickupStatus.PENDING)
                 .build();
 
@@ -49,7 +51,10 @@ public class PickupRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<PickupRequestResponse> getPendingRequestsForVendors(String vendorEmail) {
+    public List<PickupRequestResponse> getNearbyRequestsForVendors(String vendorEmail,
+                                                                   double vendorLatitude,
+                                                                   double vendorLongitude,
+                                                                   double radiusKm) {
         User vendor = getUserByEmail(vendorEmail);
         ensureRole(vendor, Role.VENDOR);
 
@@ -57,6 +62,8 @@ public class PickupRequestService {
         requests.addAll(pickupRequestRepository.findByAssignedVendorOrderByCreatedAtDesc(vendor));
 
         return requests.stream()
+                .filter(request -> request.getAssignedVendor() != null
+                        || calculateDistanceKm(vendorLatitude, vendorLongitude, request.getLatitude(), request.getLongitude()) <= radiusKm)
                 .distinct()
                 .sorted(Comparator.comparing(PickupRequest::getCreatedAt).reversed())
                 .map(this::mapToResponse)
@@ -128,11 +135,27 @@ public class PickupRequestService {
                 .userName(pickupRequest.getUser().getName())
                 .userEmail(pickupRequest.getUser().getEmail())
                 .location(pickupRequest.getLocation())
+                .latitude(pickupRequest.getLatitude())
+                .longitude(pickupRequest.getLongitude())
                 .status(pickupRequest.getStatus())
                 .assignedVendorId(assignedVendor != null ? assignedVendor.getId() : null)
                 .assignedVendorName(assignedVendor != null ? assignedVendor.getName() : null)
                 .assignedVendorEmail(assignedVendor != null ? assignedVendor.getEmail() : null)
                 .createdAt(pickupRequest.getCreatedAt())
                 .build();
+    }
+
+    private double calculateDistanceKm(double lat1, double lon1, double lat2, double lon2) {
+        double earthRadiusKm = 6371.0;
+        double dLat = Math.toRadians(lat2 - lat1);
+        double dLon = Math.toRadians(lon2 - lon1);
+        double originLat = Math.toRadians(lat1);
+        double destinationLat = Math.toRadians(lat2);
+
+        double haversine = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(originLat) * Math.cos(destinationLat)
+                * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        double arc = 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+        return earthRadiusKm * arc;
     }
 }

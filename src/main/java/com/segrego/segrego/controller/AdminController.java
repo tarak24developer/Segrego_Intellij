@@ -1,5 +1,6 @@
 package com.segrego.segrego.controller;
 
+import com.segrego.segrego.dto.AdminAnalyticsResponse;
 import com.segrego.segrego.dto.PickupRequestResponse;
 import com.segrego.segrego.dto.UserResponse;
 import com.segrego.segrego.service.AdminService;
@@ -27,5 +28,10 @@ public class AdminController {
     @GetMapping("/requests")
     public ResponseEntity<List<PickupRequestResponse>> getRequests() {
         return ResponseEntity.ok(pickupRequestService.getAllRequests());
+    }
+
+    @GetMapping("/analytics")
+    public ResponseEntity<AdminAnalyticsResponse> getAnalytics() {
+        return ResponseEntity.ok(adminService.getAnalytics());
     }
 }

@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.AssertTrue;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,4 +26,9 @@ public class RegisterRequest {
 
     @NotNull
     private Role role;
+
+    @AssertTrue(message = "Only HOUSEHOLD and VENDOR registrations are allowed")
+    public boolean isAllowedRole() {
+        return role == Role.HOUSEHOLD || role == Role.VENDOR;
+    }
 }

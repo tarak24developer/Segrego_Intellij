@@ -15,6 +15,8 @@ public class PickupRequestResponse {
     private String userName;
     private String userEmail;
     private String location;
+    private Double latitude;
+    private Double longitude;
     private PickupStatus status;
     private Long assignedVendorId;
     private String assignedVendorName;

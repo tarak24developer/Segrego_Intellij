@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,8 +21,13 @@ public class VendorController {
     private final PickupRequestService pickupRequestService;
 
     @GetMapping("/requests")
-    public ResponseEntity<List<PickupRequestResponse>> getVendorRequests(Principal principal) {
-        return ResponseEntity.ok(pickupRequestService.getPendingRequestsForVendors(principal.getName()));
+    public ResponseEntity<List<PickupRequestResponse>> getVendorRequests(Principal principal,
+                                                                         @RequestParam double latitude,
+                                                                         @RequestParam double longitude,
+                                                                         @RequestParam(defaultValue = "10") double radiusKm) {
+        return ResponseEntity.ok(
+                pickupRequestService.getNearbyRequestsForVendors(principal.getName(), latitude, longitude, radiusKm)
+        );
     }
 
     @PostMapping("/accept/{id}")
